@@ -2,7 +2,7 @@
 App on live:
 https://book-session-ruby.vercel.app/
 
-test user with admin privileges: test@test.pl / 123456
+test user: test3@test.pl / 123456
 
 
 # Events

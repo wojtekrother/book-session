@@ -12,7 +12,7 @@ import { validateLogin, validatePassword } from "../shared/validator/fieldValida
 
 const LoginPage = () => {
     const form = useForm<UserLoginDTO>({initialValue:{
-        email: "test@test.pl",
+        email: "test3@test.pl",
         password: "123456"
     }, initFieldsValidators:{
         email: validateLogin,

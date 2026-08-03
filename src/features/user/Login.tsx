@@ -8,9 +8,9 @@ import { useGetLoggedInUser, useLoginUser } from "../../services/api/UserApiQuer
 
 
 const LoginPage = () => {
-    const [userLogin, setUserLogin] = useState<string>("test@test.pl");
+    const [userLogin, setUserLogin] = useState<string>("test3@test.pl");
     const [userLoginError, setUserLoginError] = useState<string>("");
-    const [password, setPassword] = useState<string>("1234");
+    const [password, setPassword] = useState<string>("123456");
     const [passwordError, setPasswordError] = useState<string>("");
     const [globalError, setGlobalError] = useState<string[]>([]);
     const { data } = useGetLoggedInUser();
