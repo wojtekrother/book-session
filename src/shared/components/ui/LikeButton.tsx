@@ -14,6 +14,7 @@ export type LikeButtonProps = {
 const LikeButton = ({ eventId, like, disabled }: LikeButtonProps) => {
     const { userLikeEvent, like: likeFn } = useLikeEvent(eventId);
     const { userUnlikeEvent, unlike: unlikeFn } = useUnlikeEvent(eventId);
+    
 
     if (like) {
         return <Button

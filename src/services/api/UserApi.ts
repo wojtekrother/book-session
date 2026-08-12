@@ -1,7 +1,7 @@
 import { jwtDecode } from "jwt-decode";
 import { TokenStorage } from "./auth/TokenStorage";
 import { safeQuery } from "./HttpClientApi";
-import { likedEventsResponseSchema, UserCreateDTO, UserDTO, userLikedEventsDTO, UserLoginDTO, userProfileSchema, likedEventResponseSchema } from "../../features/user/schema/user.schema";
+import { likedEventsResponseSchema, UserCreateDTO, UserDTO, userLikedEventsDTO, UserLoginDTO, userProfileSchema } from "../../features/user/schema/user.schema";
 import { AuthResponseDTO, } from "../../features/shared/schema/tokens.schema";
 import { supabase } from "./supabase";
 import { User } from "@supabase/supabase-js";
@@ -40,8 +40,6 @@ async function getUserDTO(user?: User): Promise<UserDTO | null> {
     return userDTO;
 }
 
-
-
 async function getLoggedInUserDTO(): Promise<UserDTO | null> {
     const userId = getCurrentUserId();
     if (userId === null) {
@@ -51,32 +49,20 @@ async function getLoggedInUserDTO(): Promise<UserDTO | null> {
     return userDTO;
 }
 
-async function userLikeEvent(eventId: string): Promise<void> {
-    if (await isUserLikedEvent(eventId)) {
-        throw new Error(`User already liked this event.`)
-    }
-
-    let query = supabase.from("event_likes").insert({
-        event_id: eventId,
-        profile_id: getCurrentUserId()
-    }).select().single();
-    await safeQuery(query, likedEventResponseSchema);
-    return;
-}
-
-async function userUnlikeEvent(eventId: string): Promise<void> {
-
-    if (!await isUserLikedEvent(eventId)) {
-        throw new Error(`User already don't like this event`);
-    }
-
-    const { error } = await supabase.from("event_likes").delete().eq("event_id", eventId);
+/* Return true if liked */
+async function userLikeToggle(eventId: string): Promise<void> {
+    const { data, error } = await supabase.rpc(
+        "toggle_event_like",
+        {
+            p_profile_id: getCurrentUserId(),
+            p_event_id: eventId,
+        }
+    );
     if (error) {
-        throw error;
+        throw new Error(error.message);
     }
-    return;
+    return data;
 }
-
 
 async function register(createUser: UserCreateDTO): Promise<AuthResponseDTO> {
     const storage = new TokenStorage();
@@ -149,16 +135,6 @@ async function getUserLikedEvents(): Promise<userLikedEventsDTO> {
     return userLikedEventsResponse.map(item => item.event_id);
 }
 
-async function isUserLikedEvent(eventId: string): Promise<boolean> {
-    let { data, error } = await supabase.from("event_likes").select("event_id").eq("event_id", eventId).maybeSingle();
-    if (error) {
-        throw error;
-    }
-
-    return data != null;
-}
-
-
 
 export function getCurrentUserId(): string | null {
     const token = localStorage.getItem("accessToken");
@@ -173,7 +149,7 @@ export function getCurrentUserId(): string | null {
 }
 
 
-export const UserApi = { getLoggedInUser: getLoggedInUserDTO, userLikeEvent, userUnlikeEvent, register, login, logout }
+export const UserApi = { getLoggedInUser: getLoggedInUserDTO, userLikeToggle, register, login, logout }
 
 
 

@@ -4,7 +4,7 @@ import { EventDTO } from '../src/features/event/schema/event.schema';
 
 export const testEvents: EventDTO[] = [
     {
-        id: 'id-01',
+        id: 'id-11dd66f3-46be-452e-9a5e-0ad8c2a79381',
         title: 'Title 1',
         summary: 'Summary 1',
         description: "description 1",
@@ -13,12 +13,13 @@ export const testEvents: EventDTO[] = [
         category: 'culture',
         owner_user_id: null,
         likes_count: 0,
+        views_count: 0,
         created_at: "2026-07-01T10:00:00Z",
         updated_at: "2026-07-01T10:00:00Z",
         deleted_at: null
     },
     {
-        id: 'id-02',
+        id: 'id-11dd66f3-46be-452e-9a5e-0ad8c2a79382',
         title: 'Title 2',
         summary: 'Summary 2',
         description: "description 2",
@@ -27,12 +28,13 @@ export const testEvents: EventDTO[] = [
         category: 'entertainment',
         owner_user_id: null,
         likes_count: 0,
+        views_count: 0,
         created_at: "2026-07-01T10:00:00Z",
         updated_at: "2026-07-01T10:00:00Z",
         deleted_at: null
     },
     {
-        id: 'id-03',
+        id: '11dd66f3-46be-452e-9a5e-0ad8c2a79383',
         title: 'Title 3',
         summary: 'Summary 3',
         description: "description 3",
@@ -41,12 +43,13 @@ export const testEvents: EventDTO[] = [
         category: 'science',
         owner_user_id: null,
         likes_count: 0,
+        views_count: 0,
         created_at: "2026-07-01T10:00:00Z",
         updated_at: "2026-07-01T10:00:00Z",
         deleted_at: null
     },
     {
-        id: 'id-04',
+        id: '11dd66f3-46be-452e-9a5e-0ad8c2a79384',
         title: 'Title 4',
         summary: 'Summary 4',
         description: "description 4",
@@ -55,6 +58,7 @@ export const testEvents: EventDTO[] = [
         category: 'culture',
         owner_user_id: null,
         likes_count: 0,
+        views_count: 0,
         created_at: "2026-07-01T10:00:00Z",
         updated_at: "2026-07-01T10:00:00Z",
         deleted_at: null

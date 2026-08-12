@@ -18,11 +18,6 @@ export const likedEventsResponseSchema = z.array(
   })
 );
 
-export const likedEventResponseSchema = 
-  z.object({
-    event_id: z.string(),
-  }).nullable()
-
 export const userLikedEventsSchema =  z.array(z.string())
 
 

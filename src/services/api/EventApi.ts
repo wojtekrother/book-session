@@ -5,6 +5,8 @@ import { EventCreateDTO, EventDTO, EventUpdateDTO, eventSchema } from "../../fea
 import { delay } from "../../shared/utils/dalay";
 import { EventSearchForm } from "../../features/event/schema/eventSearch.schema";
 import { supabase } from "./supabase";
+import { eventViewSchema, EventViewSchemaDTO } from "../../features/event/schema/eventView.schema";
+import { getCurrentUserId } from "./UserApi";
 
 async function createEvent(event: EventCreateDTO): Promise<EventDTO> {
     await delay(3000);
@@ -109,7 +111,7 @@ async function updateEvent(event: EventUpdateDTO): Promise<EventDTO> {
 }
 
 async function getEvent(id: string): Promise<EventDTO> {
-    let query = supabase.from("events").select("*")
+    let query = supabase.from("events_extended").select("*")
         .eq("id", id)
         .single();
 
@@ -180,7 +182,48 @@ async function getPaginatedEvents({ pageParam, eventSearchForm, signal: abortSig
     return result
 }
 
+export type AddViewProps = {
+    eventId: string
+}
+
+async function createEventView({ eventId }: AddViewProps): Promise<EventViewSchemaDTO | null> {
+    const userId = getCurrentUserId();
+    if (userId != null && await isEventViewedToday({ eventId, userId }) != null) {
+        //view is already added
+        return null;
+    }
+    let query = supabase.from("event_views").insert({
+        event_id: eventId,
+        profile_id: userId
+    }).select().single();
+
+    return await safeQuery(query, eventViewSchema);
+}
+
+type IsEventViewedToday = {
+    eventId: string,
+    userId: string,
+}
+
+async function isEventViewedToday({ eventId, userId }: IsEventViewedToday) {
+    const startOfDay = new Date();
+    startOfDay.setHours(0, 0, 0, 0);
+
+    let query = supabase.from("event_views").select()
+        .eq("event_id", eventId)
+        .eq("profile_id", userId)
+        .gte("created_at", startOfDay.toISOString())
+        .select()
+        .maybeSingle();
+
+    const eventView: EventViewSchemaDTO = await safeQuery(query, eventViewSchema)
+    return eventView != null;
+}
 
 
 
-export const EventApi = { createEvent, removeEvent, updateEvent, getEvent, getEvents, getPaginatedEvents, getEventImageOriginal, getEventImageTumbnail }
+
+export const EventApi = {
+    createEvent, removeEvent, updateEvent, getEvent, getEvents, getPaginatedEvents,
+    getEventImageOriginal, getEventImageTumbnail, createEventView
+}

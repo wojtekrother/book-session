@@ -1,8 +1,11 @@
-import { useMutation, useQuery } from "@tanstack/react-query"
+import { InfiniteData, QueryKey, useMutation, useQuery } from "@tanstack/react-query"
 import { UserApi } from "./UserApi"
 import { queryClient } from "../../App"
 import { AuthResponseDTO } from "../../features/shared/schema/tokens.schema"
 import { UserCreateDTO, UserDTO, UserLoginDTO } from "../../features/user/schema/user.schema"
+import { PaginatedListResponse } from "./HttpClientApi"
+import { EventDTO } from "../../features/event/schema/event.schema"
+import { eventKey } from "./EventApiQuery"
 
 export const userKeys = {
     loggedIn: ["loggedInUser"] as const,
@@ -10,20 +13,53 @@ export const userKeys = {
 
 type UserContext = {
     previousUser?: UserDTO;
+    previousEvents?: Array<[QueryKey, InfiniteData<PaginatedListResponse<EventDTO>> | undefined]>;
 };
 
-const useUserLikeEvent = () => {
+const useUserToggleLikeEvent = () => {
     return useMutation<void, Error, string, UserContext>({
-        mutationFn: (eventId) => UserApi.userLikeEvent(eventId),
+        mutationFn: (eventId) => UserApi.userLikeToggle(eventId),
         onMutate: async (eventId, _context) => {
 
             await queryClient.cancelQueries({ queryKey: userKeys.loggedIn });
             const previousUser = queryClient.getQueryData<UserDTO>(userKeys.loggedIn);
+            const previousEvents = queryClient.getQueriesData<InfiniteData<PaginatedListResponse<EventDTO>> | undefined>({ queryKey: eventKey.infiniteLists() });
+            const likeToggle: boolean = previousUser!.eventsIds.findIndex(evId => evId === eventId) >= 0
 
-            queryClient.setQueryData<UserDTO>(userKeys.loggedIn, (old) => {
-                if (!old) return old;
-                return { ...old, events_ids: [...old.eventsIds, eventId] };
+
+            if (!likeToggle) {
+                queryClient.setQueryData<UserDTO>(userKeys.loggedIn, (old) => {
+                    if (!old) return old;
+                    return { ...old, eventsIds: [...old.eventsIds, eventId] };
+                });
+            } else {
+                queryClient.setQueryData<UserDTO>(userKeys.loggedIn, (old) => {
+                    if (!old) return old;
+                    return { ...old, eventsIds: old.eventsIds.filter((item => item !== eventId)) };
+                });
+            }
+            previousEvents.forEach(([queryKey, data]) => {
+                const [, , _title, _description, _categories, _dateOrder] = queryKey as ReturnType<typeof eventKey.infiniteList>;
+                if (data) {
+                    let newData = {
+                        ...data,
+                        pages: data.pages.map((page, _index) => {
+                            const newData = page.data.map(ev => {
+                                const likes_count = ev.id === eventId ?
+                                    (likeToggle ? ev.likes_count - 1 : ev.likes_count + 1) : ev.likes_count;
+                                return { ...ev, likes_count }
+                            }
+                            )
+
+                            return { ...page, data: newData, meta: { ...page.meta } }
+
+                        })
+                    }
+                    queryClient.setQueryData(queryKey, newData)
+                }
             });
+
+
             return { previousUser };
         },
         onSuccess: () => { queryClient.invalidateQueries({ queryKey: userKeys.loggedIn }) },
@@ -31,29 +67,11 @@ const useUserLikeEvent = () => {
             if (context?.previousUser) {
                 queryClient.setQueryData(userKeys.loggedIn, context.previousUser);
             }
-            throw err;
-        }
-    })
-}
+            if (context?.previousEvents) {
+                context.previousEvents.forEach(([queryKey, data]) => {
+                    queryClient.setQueryData(queryKey, data);
+                })
 
-const useUserUnlikeEvent = () => {
-    return useMutation<void, Error, string, UserContext>({
-        mutationFn: (eventId) => UserApi.userUnlikeEvent(eventId),
-        onMutate: async (eventId, _context) => {
-
-            await queryClient.cancelQueries({ queryKey: userKeys.loggedIn });
-            const previousUser = queryClient.getQueryData<UserDTO>(userKeys.loggedIn);
-
-            queryClient.setQueryData<UserDTO>(userKeys.loggedIn, (old) => {
-                if (!old) return old;
-                return { ...old, eventsIds: old.eventsIds.filter((item => item !== eventId)) };
-            });
-            return { previousUser };
-        },
-        onSuccess: () => { queryClient.invalidateQueries({ queryKey: userKeys.loggedIn }) },
-        onError: (err, _eventId, context) => {
-            if (context?.previousUser) {
-                queryClient.setQueryData(userKeys.loggedIn, context.previousUser);
             }
             throw err;
         }
@@ -90,10 +108,9 @@ const logoutUser = async () => {
 }
 
 export {
-    useUserLikeEvent,
-    useUserUnlikeEvent,
     useLoginUser,
     useRegisterUser,
     useGetLoggedInUser,
+    useUserToggleLikeEvent,
     logoutUser
 }

@@ -5,6 +5,7 @@ import { EventCreateDTO, EventDTO, EventUpdateDTO } from "../../features/event/s
 import { eventSearchDateOrderEnum, EventSearchForm } from "../../features/event/schema/eventSearch.schema";
 import { PaginatedListResponse } from "./HttpClientApi";
 import { StringUtils } from "../../shared/utils/string";
+import { EventViewSchemaDTO } from "../../features/event/schema/eventView.schema";
 
 
 
@@ -19,7 +20,9 @@ export const eventKey = {
         [...eventKey.infiniteLists(), title, description, categories, dateOrder] as const,
 
     details: () => [...eventKey.all, "details"] as const,
-    detail: (id: string) => [...eventKey.details(), id] as const
+    detail: (id: string) => [...eventKey.details(), id] as const,
+
+    viewsCount: () => [...eventKey.all, "viewsCount"]
 }
 
 
@@ -84,6 +87,7 @@ const useCreateEvent = () => {
                 ...newEvent,
                 id: "optimisti-update",
                 likes_count: 0,
+                views_count: 0,
                 deleted_at: null,
                 created_at: new Date().toISOString(),
                 updated_at: new Date().toISOString()
@@ -109,7 +113,7 @@ const useCreateEvent = () => {
                                 // const lastPageIndex = data.pages.length;
                                 return { ...page, page: [...page.data, optimisticEvent], meta: { ...page.meta, totalCount: page.meta.totalCount++ } }
                             } else if (dateOrder === eventSearchDateOrderEnum.enum.desc && index === 0) {
-                                return { ...page, data: [optimisticEvent, ...page.data], meta: { ...page.meta, totalCount: page.meta.totalCount++ } }
+                                return { ...page, page: [optimisticEvent, ...page.data], meta: { ...page.meta, totalCount: page.meta.totalCount++ } }
                             } else {
                                 return { ...page, meta: { ...page.meta, totalCount: page.meta.totalCount++ } }
                             }
@@ -179,6 +183,30 @@ const useRemoveEvent = () => {
     })
 }
 
+const useAddEventView = () => {
+    return useMutation<EventViewSchemaDTO | null, Error, string>({
+        mutationFn: (eventId: string) => EventApi.createEventView({ eventId }),
+        onSuccess: (eventView: EventViewSchemaDTO | null) => {
+            console.log("add event success", eventView)
+            if (eventView != null) {
+
+                const event: EventDTO | undefined = queryClient.getQueryData<EventDTO>(eventKey.detail(eventView.event_id));
+                //optimistic update for event details
+                console.log("event", event)
+                if (event) {
+                    const newEvent: EventDTO = { ...event, likes_count: event.likes_count + 1 };
+                    queryClient.setQueryData<EventDTO>(eventKey.detail(eventView.event_id), newEvent);
+                    console.log("newEvent", newEvent)
+                }
+            }
 
 
-export { useGetEvent, useGetEvents, useGetEventsInfinite, useUpdateEvent, useCreateEvent, useRemoveEvent };
+        }
+    })
+}
+
+
+
+
+
+export { useGetEvent, useGetEvents, useGetEventsInfinite, useUpdateEvent, useCreateEvent, useRemoveEvent, useAddEventView };

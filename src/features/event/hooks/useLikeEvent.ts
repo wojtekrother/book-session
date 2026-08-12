@@ -1,8 +1,8 @@
 import { toast } from "react-toastify";
-import { useUserLikeEvent } from "../../../services/api/UserApiQuery";
+import { useUserToggleLikeEvent } from "../../../services/api/UserApiQuery";
 
 const useLikeEvent = (eventId: string) => {
-    const userLikeEvent = useUserLikeEvent();
+    const userLikeEvent = useUserToggleLikeEvent();
     const like = () => {
         userLikeEvent.mutate(eventId, {
             onError: () => {
@@ -13,7 +13,7 @@ const useLikeEvent = (eventId: string) => {
             }
         })
     }
-    return {userLikeEvent, like} 
+    return { userLikeEvent, like }
 }
 
 export default useLikeEvent;

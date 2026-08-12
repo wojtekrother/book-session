@@ -29,7 +29,7 @@ const CreateEventForm_v2 = ({ closeModal, openModal }: CreateEventModalProps) =>
             summary: "",
             category: "uncategorized",
             image: null,
-            owner_user_id: null
+            owner_user_id: null,
         },
         initFieldsRequired: {
             title: true,

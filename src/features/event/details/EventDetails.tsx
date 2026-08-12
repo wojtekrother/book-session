@@ -10,10 +10,13 @@ import { toast } from 'react-toastify';
 import Modal, { ModalHandler } from '../../../shared/modal/Modal.tsx';
 import { useRef } from 'react';
 import UpdateEventForm_RHF from '../forms/UpdateEventForm.tsx';
+import useAddEventViewRecord from '../hooks/useAddEventViewRecord.ts';
+import { EyeDashedIcon, Heart } from 'lucide-react';
 
 export default function EventDetailsPage() {
   const params = useParams<{ id: string }>();
-  const { data: loadedEvent, isPending } = useGetEvent(params.id!)
+  const { data: loadedEvent, isPending } = useGetEvent(params.id!);
+  useAddEventViewRecord(params.id!)
   const loggedInUser = useGetLoggedInUser();
   const removeEvent = useRemoveEvent();
 
@@ -91,6 +94,14 @@ export default function EventDetailsPage() {
                     })}
                   </time>
                 </p>
+                <div className="flex items-center gap-1">
+                  <Heart className="w-3 h-3 fill-red-400 text-red-400" />
+                  <span className="text-xs">{loadedEvent.likes_count}</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <EyeDashedIcon className="w-3 h-3 fill-blue-400 text-blue-400" />
+                  <span className="text-xs">{loadedEvent.views_count}</span>
+                </div>
 
               </div>
               <p id="content" className='mt-4'>{loadedEvent.description}</p>

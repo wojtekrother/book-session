@@ -4,7 +4,7 @@ describe("Zod validation", () => {
 
     test("validates correct event", () => {
         const input: EventDTO = {
-            id: "123",
+            id: "11dd66f3-46be-452e-9a5e-0ad8c2a79383",
             category: "entertainment",
             date: '2026-06-01',
             description: "descriotion",
@@ -13,6 +13,7 @@ describe("Zod validation", () => {
             title: "title",
             owner_user_id: null,
             likes_count: 0,
+            views_count: 0,
             created_at: "test",
             updated_at: "test",
             deleted_at: "2026-07-01T10:00:00Z"
@@ -33,6 +34,7 @@ describe("Zod validation", () => {
             title: "1234567890_1234567890_1234567890_1234567890_1234567890_1234567890_",//too long
             owner_user_id: null,
             likes_count: 0,
+            views_count: 0,
             created_at: "test",
             updated_at: "test",
             deleted_at: null
@@ -44,7 +46,7 @@ describe("Zod validation", () => {
 
     test("rejects missing required fields", () => {
         const input = {
-            id: "123",
+            id: "11dd66f3-46be-452e-9a5e-0ad8c2a79383",
             category: "entertainment",
             date: '2026-06-01',
             description: "description",
@@ -54,7 +56,7 @@ describe("Zod validation", () => {
             updated_at: "test",
             deleted_at: null
         };
-        //missing summary 
+        //missing summary and counters
         expect(() => {
             eventSchema.parse(input);
         }).toThrow();
