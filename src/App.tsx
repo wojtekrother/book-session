@@ -13,6 +13,8 @@ import { useEffect } from 'react';
 import { supabase } from './services/api/supabase.ts';
 import { userKeys as userKeys } from './services/api/UserApiQuery.ts';
 import NotFoundPage from './pages/NotFoundPage.tsx';
+import ProfilePage from './features/user/ProfilePage.tsx';
+import { ProtectedRoute } from './shared/components/ProtectedRoute.tsx';
 
 
 const Router = createBrowserRouter([
@@ -26,10 +28,17 @@ const Router = createBrowserRouter([
       },
       { path: 'events', element: <EventsListPage />, },
       { path: 'events/:id', element: <EventDetailsPage /> },
-      { path: 'user/events', element: <MyEventsPage /> },
       { path: 'user/register', element: <RegisterPage /> },
       { path: 'user/login', element: <LoginPage /> },
-      { path: 'user/logout', element: <Loggout /> },
+      {
+        element: <ProtectedRoute />,
+        children: [
+          { path: 'user/events', element: <MyEventsPage /> },
+          { path: 'user/logout', element: <Loggout /> },
+          { path: 'user/profile', element: <ProfilePage /> },
+          { path: 'user/profile/edit', element: <ProfilePage /> },
+        ]
+      },
       {
         path: "*",
         element: <NotFoundPage />,

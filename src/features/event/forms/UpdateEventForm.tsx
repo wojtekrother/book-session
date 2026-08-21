@@ -43,7 +43,6 @@ const UpdateEventForm_RHF = ({ closeModal, openModal, eventToEdit }: UpdateEvent
 
     const navigate = useNavigate();
     const [preview, setPreview] = useState<string>();
-    console.log(errors)
 
     const file = watch("image");
     useEffect(() => {

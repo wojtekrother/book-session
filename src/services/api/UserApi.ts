@@ -1,7 +1,7 @@
 import { jwtDecode } from "jwt-decode";
 import { TokenStorage } from "./auth/TokenStorage";
 import { safeQuery } from "./HttpClientApi";
-import { likedEventsResponseSchema, UserCreateDTO, UserDTO, userLikedEventsDTO, UserLoginDTO, userProfileSchema } from "../../features/user/schema/user.schema";
+import { likedEventsResponseSchema, UserCreateDTO, UserDTO, userLikedEventsDTO, UserLoginDTO, UserProfileDTO, userProfileSchema, UserProfileUpdateDTO, UserProfileUpdateEmailDTO, UserProfileUpdatePasswordDTO } from "../../features/user/schema/user.schema";
 import { AuthResponseDTO, } from "../../features/shared/schema/tokens.schema";
 import { supabase } from "./supabase";
 import { User } from "@supabase/supabase-js";
@@ -129,6 +129,44 @@ async function getUserProfile() {
     return userProfile;
 }
 
+async function updateUserProfile(userProfile: UserProfileUpdateDTO) {
+    let query = supabase.from("profiles").update({
+        role: userProfile.role,
+        first_name: userProfile.first_name,
+        last_name: userProfile.last_name,
+    })
+        .eq("id", getCurrentUserId())
+        .select()
+        .single();
+
+    const updatedProfile: UserProfileDTO = await safeQuery(query, userProfileSchema)
+    return updatedProfile;
+}
+
+async function updateUserEmail(userProfileEmail: UserProfileUpdateEmailDTO): Promise<User | null> {
+    let { data, error } = await supabase.auth.updateUser({
+        email: userProfileEmail.email,
+    });
+
+    if (error) {
+        throw error;
+    }
+
+    return data.user;
+}
+
+async function updateUserPassword(userProfilePassword: UserProfileUpdatePasswordDTO): Promise<User | null> {
+    let { data, error } = await supabase.auth.updateUser({
+        password: userProfilePassword.password,
+    });
+
+    if (error) {
+        throw error;
+    }
+
+    return data.user;
+}
+
 async function getUserLikedEvents(): Promise<userLikedEventsDTO> {
     let query = supabase.from("event_likes").select("event_id");
     const userLikedEventsResponse = await safeQuery(query, likedEventsResponseSchema);
@@ -149,7 +187,16 @@ export function getCurrentUserId(): string | null {
 }
 
 
-export const UserApi = { getLoggedInUser: getLoggedInUserDTO, userLikeToggle, register, login, logout }
+export const UserApi = {
+    getLoggedInUser: getLoggedInUserDTO,
+    userLikeToggle,
+    register,
+    login,
+    logout,
+    updateUserProfile,
+    updateUserEmail,
+    updateUserPassword
+}
 
 
 

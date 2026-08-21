@@ -2,10 +2,11 @@ import { InfiniteData, QueryKey, useMutation, useQuery } from "@tanstack/react-q
 import { UserApi } from "./UserApi"
 import { queryClient } from "../../App"
 import { AuthResponseDTO } from "../../features/shared/schema/tokens.schema"
-import { UserCreateDTO, UserDTO, UserLoginDTO } from "../../features/user/schema/user.schema"
+import { UserCreateDTO, UserDTO, UserLoginDTO, UserProfileDTO, UserProfileUpdateDTO, UserProfileUpdateEmailDTO, UserProfileUpdatePasswordDTO } from "../../features/user/schema/user.schema"
 import { PaginatedListResponse } from "./HttpClientApi"
 import { EventDTO } from "../../features/event/schema/event.schema"
 import { eventKey } from "./EventApiQuery"
+import { User } from "@supabase/supabase-js"
 
 export const userKeys = {
     loggedIn: ["loggedInUser"] as const,
@@ -107,10 +108,35 @@ const logoutUser = async () => {
     queryClient.invalidateQueries({ queryKey: userKeys.loggedIn });
 }
 
+const useUpdateUserProfile = () => {
+    return useMutation<UserProfileDTO, Error, UserProfileUpdateDTO>({
+        mutationFn: (userProfile: UserProfileUpdateDTO) => UserApi.updateUserProfile(userProfile),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: userKeys.loggedIn })
+    })
+}
+
+const useUpdateUserEmail = () => {
+    return useMutation<User | null, Error, UserProfileUpdateEmailDTO>({
+        mutationFn: (userProfileEmail: UserProfileUpdateEmailDTO) => UserApi.updateUserEmail(userProfileEmail),
+      //  onSuccess: () => queryClient.invalidateQueries({ queryKey: userKeys.loggedIn })
+    })
+}
+
+const useUpdateUserPassword = () => {
+    return useMutation<User | null, Error, UserProfileUpdatePasswordDTO>({
+        mutationFn: (userProfilePassword: UserProfileUpdatePasswordDTO) => UserApi.updateUserPassword(userProfilePassword),
+       // onSuccess: () => queryClient.invalidateQueries({ queryKey: userKeys.loggedIn })
+    })
+}
+
 export {
     useLoginUser,
     useRegisterUser,
     useGetLoggedInUser,
     useUserToggleLikeEvent,
-    logoutUser
+    logoutUser,
+    useUpdateUserProfile,
+    useUpdateUserEmail,
+    useUpdateUserPassword
+    
 }
