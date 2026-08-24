@@ -67,6 +67,7 @@ const RegisterPage = () => {
 
     return (
         <div className="bg-gray-50 p-2 max-w-2xl min-w-xl mx-auto">
+            <div className="text-xl">Register</div>
             <form onSubmit={form.handleSubmit(submitForm)}>
                 <ErrorField errors={globalError} />
 

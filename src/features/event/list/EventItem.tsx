@@ -3,7 +3,7 @@ import { useGetLoggedInUser } from "../../../services/api/UserApiQuery"
 import { EventDTO } from "../schema/event.schema"
 import { EventApi } from "../../../services/api/EventApi"
 import LikeButton from "../../../shared/components/ui/LikeButton"
-import { EyeIcon, Heart, Star } from "lucide-react";
+import { EyeDashedIcon, Heart, Star } from "lucide-react";
 import { ImageIcon } from "lucide-react";
 import { useState } from "react"
 import CategoryInfo from "../shared/CategoryInfo"
@@ -56,7 +56,7 @@ const EventItem = ({ eventItem }: EventItemParams) => {
                                 <span className="text-xs">{eventItem.likes_count}</span>
                             </div>
                             <div className="flex items-center gap-1">
-                                <EyeIcon className="w-3 h-3 fill-blue-400 text-blue-400" />
+                                <EyeDashedIcon className="w-3 h-3 fill-blue-400 text-blue-400" />
                                 <span className="text-xs">{eventItem.views_count}</span>
                             </div>
                         </div>

@@ -7,6 +7,7 @@ import { EventSearchForm } from "../../features/event/schema/eventSearch.schema"
 import { supabase } from "./supabase";
 import { eventViewSchema, EventViewSchemaDTO } from "../../features/event/schema/eventView.schema";
 import { getCurrentUserId } from "./UserApi";
+import resizeImage from "../../shared/utils/resizeImage";
 
 async function createEvent(event: EventCreateDTO): Promise<EventDTO> {
     await delay(3000);
@@ -32,29 +33,16 @@ async function createEvent(event: EventCreateDTO): Promise<EventDTO> {
 }
 
 const createThumbnail = async (file: File): Promise<Blob> => {
-    const img = new Image();
-    img.src = URL.createObjectURL(file);
-
-    await new Promise(resolve => {
-        img.onload = resolve;
-    });
-
-    const canvas = document.createElement("canvas");
-    canvas.width = 300;
-    canvas.height = 200;
-
-    const ctx = canvas.getContext("2d")!;
-    ctx.drawImage(img, 0, 0, 300, 200);
-
-    return await new Promise(resolve =>
-        canvas.toBlob(blob => resolve(blob!), "image/jpeg", 0.8)
-    );
+    return resizeImage(file, 300, 200);
 };
 
 async function saveEventImage(eventId: string, file: File): Promise<void> {
     const { error: error_original } = await supabase.storage
         .from("events_images")
-        .upload(`${eventId}/original`, file);
+        .upload(`${eventId}/original`, file, {
+            upsert: true,
+            contentType: file.type
+        });
 
     if (error_original) {
         throw error_original;
@@ -62,7 +50,9 @@ async function saveEventImage(eventId: string, file: File): Promise<void> {
 
     const { error: error_tumnail } = await supabase.storage
         .from("events_images")
-        .upload(`${eventId}/thumb`, await createThumbnail(file));
+        .upload(`${eventId}/thumb`, await createThumbnail(file), {
+            upsert: true,
+        });
     if (error_tumnail) {
         throw error_tumnail
     }
@@ -97,7 +87,7 @@ async function updateEvent(event: EventUpdateDTO): Promise<EventDTO> {
         summary: event.summary,
         category: event.category,
         date: event.date,
-        owner_user_id: "6e20069f-43c7-4a6c-9e06-4d0065356aa6"
+        owner_user_id: event.owner_user_id
     })
         .eq("id", event.id)
         .select()

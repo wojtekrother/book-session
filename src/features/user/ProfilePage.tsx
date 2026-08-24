@@ -1,3 +1,4 @@
+import ProfileAvatar from "./ProfileAvatar";
 import ProfileEmail from "./ProfileEmail";
 import ProfilePassword from "./ProfilePassword";
 import ProfileProfile from "./ProfileProfile";
@@ -11,6 +12,8 @@ const ProfilePage = () => {
             <ProfileEmail />
             <span className="p-3"></span>
             <ProfilePassword />
+            <span className="p-3"></span>
+            <ProfileAvatar />
         </div>
     </>
 }

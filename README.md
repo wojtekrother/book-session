@@ -1,10 +1,3 @@
-
-App on live:
-https://book-session-ruby.vercel.app/
-
-test user: test3@test.pl / 123456
-
-
 # Events
 
 A full-stack event discovery and booking application built with React and TypeScript. The application allows users to browse, search, create, manage, and like events.
@@ -19,6 +12,17 @@ The project demonstrates modern frontend development practices, including server
 **GitHub repository:**
 `http://github.com/wojtekrother/book-session`
 
+----
+## Highlights
+
+- React 18 + TypeScript
+- Supabase (PostgreSQL, Authentication, Storage)
+- TanStack Query
+- Infinite Scrolling
+- Optimistic Updates
+- Runtime Validation with Zod
+- Row Level Security (RLS)
+- Automated Testing with Vitest and React Testing Library
 ---
 
 ## Screenshots
@@ -31,7 +35,7 @@ The main dashboard displays events using infinite scrolling and allows users to 
 
 ### Event Details
 
-Detailed information about a selected event.
+Detailed information about a selected event and options to edit event for owner and admin.
 
 ![Event Details](./screenshots/event-details.jpg)
 
@@ -40,6 +44,12 @@ Detailed information about a selected event.
 Authenticated users with appropriate permissions can create new events.
 
 ![Create Event](./screenshots/create-event.jpg)
+
+### User Profile
+
+Manage personal information, email address and avatar.
+
+![Create Event](./screenshots/profile.jpg)
 
 ### Search and Filtering
 
@@ -53,6 +63,13 @@ User authentication powered by Supabase Auth.
 
 ![Authentication](./screenshots/authentication.jpg)
 
+### Registration
+
+User registration powered by Supabase Auth.
+
+![Authentication](./screenshots/registration.jpg)
+
+
 ---
 
 ## Features
@@ -65,6 +82,9 @@ User authentication powered by Supabase Auth.
 * Create, update and delete events
 * Soft delete support
 * Like and unlike events
+* Views counter
+* Likes counter
+* User profile view 
 * Optimistic UI updates
 * Loading skeletons
 * Error handling
@@ -72,7 +92,38 @@ User authentication powered by Supabase Auth.
 * Runtime API response validation
 * Row Level Security for database access
 * Automated unit, component and integration tests
+* User avatar upload
+* Event image upload
+* Database-level authorization
+* Secure file storage
 
+---
+
+## Security
+
+The application uses PostgreSQL Row Level Security (RLS) to enforce authorization directly at the database level.
+
+Examples of protected operations:
+
+* users can edit only their own profile,
+* event owners can update and delete their own events,
+* users can like an event only once,
+* users can upload and manage only their own avatars,
+* event owners can manage images assigned to their events,
+* administrators can manage all application resources.
+
+Authorization rules are enforced by the database rather than relying only on frontend validation.
+
+## File Storage
+
+The application uses Supabase Storage for managing uploaded files.
+
+Storage is used for:
+
+* user avatars,
+* event images.
+
+Access to files is protected using Storage Row Level Security policies to ensure users can manage only resources they own.
 ---
 
 ## Tech Stack
@@ -337,15 +388,16 @@ The backend infrastructure is provided by Supabase, including:
 
 Possible future improvements include:
 
-* accessibility improvements,
-* expanded test coverage,
-* end-to-end tests,
-* improved UI design,
+* end-to-end testing with Playwright,
+* public user profiles,
+* event comments,
 * additional event filters,
-* monitoring and error tracking.
+* notifications,
+* monitoring and error tracking,
+* accessibility improvements.
 
 ---
 
 ## Author
 
-Developed as a portfolio project demonstrating practical knowledge of modern React development, TypeScript, server-state management, backend integration, database security, and automated testing.
+Developed as a portfolio project demonstrating practical experience with React, TypeScript, Supabase, TanStack Query, PostgreSQL Row Level Security, runtime validation, file storage, and automated testing.

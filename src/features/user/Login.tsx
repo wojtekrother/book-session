@@ -79,6 +79,7 @@ const LoginPage = () => {
 
     return (
         <div className="bg-gray-50 p-2 max-w-2xl min-w-xl mx-auto">
+            <div className="text-xl">Login</div>
             <form onSubmit={submitForm}>
                 <ErrorField errors={globalError} />
                 <div className="control">

@@ -78,7 +78,7 @@ export default function EventDetailsPage() {
           {loadedEvent &&
             <>
               <header className=''>
-                <img className=' border border-black/10'
+                <img className=' border border-black/10 max-w-xl max-h-xl mx-auto'
                   src={image}
                   alt="Event image"
                 />
@@ -107,7 +107,7 @@ export default function EventDetailsPage() {
               <p id="content" className='mt-4'>{loadedEvent.description}</p>
               <div className="actions">
                 <Button href={`/events`} >Go back to events</Button>
-                {isAdmin || isOwner &&
+                {(isAdmin || isOwner) &&
                   <Button textonly={false} onClick={() => modal.current?.open()} >Edit</Button>
                 }
 

@@ -1,10 +1,11 @@
 import { jwtDecode } from "jwt-decode";
 import { TokenStorage } from "./auth/TokenStorage";
 import { safeQuery } from "./HttpClientApi";
-import { likedEventsResponseSchema, UserCreateDTO, UserDTO, userLikedEventsDTO, UserLoginDTO, UserProfileDTO, userProfileSchema, UserProfileUpdateDTO, UserProfileUpdateEmailDTO, UserProfileUpdatePasswordDTO } from "../../features/user/schema/user.schema";
+import { likedEventsResponseSchema, UserCreateDTO, UserDTO, userLikedEventsDTO, UserLoginDTO, UserProfileDTO, userProfileSchema, UserProfileUpdateAvatarDTO, UserProfileUpdateDTO, UserProfileUpdateEmailDTO, UserProfileUpdatePasswordDTO } from "../../features/user/schema/user.schema";
 import { AuthResponseDTO, } from "../../features/shared/schema/tokens.schema";
 import { supabase } from "./supabase";
 import { User } from "@supabase/supabase-js";
+import resizeImage from "../../shared/utils/resizeImage";
 
 async function getAuthUser(): Promise<User | null> {
     const { data: { session } } = await supabase.auth.getSession();
@@ -167,6 +168,27 @@ async function updateUserPassword(userProfilePassword: UserProfileUpdatePassword
     return data.user;
 }
 
+async function updateAvatar(userProfileAvatar: UserProfileUpdateAvatarDTO): Promise<boolean> {
+    const { data, error } = await supabase.storage
+        .from("avatars")
+        .upload(`${getCurrentUserId()}/avatar`,
+            userProfileAvatar.avatarImage ? await resizeImage(userProfileAvatar.avatarImage, 100, 100) : null,
+            {
+                upsert: true,
+            });
+
+    if (error) {
+        throw error;
+    }
+    return data != null;
+}
+
+function getAvatar(): string {
+    return supabase.storage.from("avatars").getPublicUrl(`${getCurrentUserId()}/avatar`).data.publicUrl;
+}
+
+
+
 async function getUserLikedEvents(): Promise<userLikedEventsDTO> {
     let query = supabase.from("event_likes").select("event_id");
     const userLikedEventsResponse = await safeQuery(query, likedEventsResponseSchema);
@@ -195,7 +217,9 @@ export const UserApi = {
     logout,
     updateUserProfile,
     updateUserEmail,
-    updateUserPassword
+    updateUserPassword,
+    updateAvatar,
+    getAvatar
 }
 
 

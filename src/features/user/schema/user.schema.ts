@@ -26,6 +26,11 @@ export const userProfileUpdatePasswordSchema = z.object({
         path: ["confirmPassword"],
     });
 
+export const userProfileUpdateAvatarSchema = z.object({
+    avatarImage: z.file().nullable()
+})
+
+
 export const likedEventsResponseSchema = z.array(
     z.object({
         event_id: z.uuid(),
@@ -73,5 +78,6 @@ export type UserProfileDTO = z.infer<typeof userProfileSchema>;
 export type UserProfileUpdateDTO = z.infer<typeof userProfileUpdateProfileSchema>;
 export type UserProfileUpdateEmailDTO = z.infer<typeof userProfileUpdateEmailSchema>;
 export type UserProfileUpdatePasswordDTO = z.infer<typeof userProfileUpdatePasswordSchema>;
+export type UserProfileUpdateAvatarDTO = z.infer<typeof userProfileUpdateAvatarSchema>;
 export type UserCreateDTO = z.infer<typeof userRegisterSchema>;
 export type UserLoginDTO = z.infer<typeof userLoginSchema>;
