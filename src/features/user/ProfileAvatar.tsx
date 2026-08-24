@@ -1,8 +1,8 @@
-import { useForm, Watch } from "react-hook-form"
-import { useGetLoggedInUser, useUpdateAvatar, useUpdateUserProfile } from "../../services/api/UserApiQuery";
+import { useForm } from "react-hook-form"
+import { useUpdateAvatar } from "../../services/api/UserApiQuery";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "react-toastify";
-import { UserProfileUpdateAvatarDTO, userProfileUpdateAvatarSchema, UserProfileUpdateDTO, userProfileUpdateProfileSchema } from "./schema/user.schema";
+import { UserProfileUpdateAvatarDTO, userProfileUpdateAvatarSchema } from "./schema/user.schema";
 import { useNavigate } from "react-router-dom";
 import Input from "../../shared/components/ui/Input";
 import Button from "../../shared/components/ui/Button";
@@ -11,7 +11,6 @@ import { useEffect, useRef, useState } from "react";
 import { UserApi } from "../../services/api/UserApi";
 
 const ProfileAvatar = () => {
-    const { data: loggedInUser } = useGetLoggedInUser();
     const navigation = useNavigate();
     const updateAvatar = useUpdateAvatar();
     const [globalError, setGlobalError] = useState<string[]>([]);
