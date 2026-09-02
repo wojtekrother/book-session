@@ -4,7 +4,7 @@ import { EventDTO } from '../src/features/event/schema/event.schema';
 
 export const testEvents: EventDTO[] = [
     {
-        id: 'id-11dd66f3-46be-452e-9a5e-0ad8c2a79381',
+        id: '11dd66f3-46be-452e-9a5e-0ad8c2a79381',
         title: 'Title 1',
         summary: 'Summary 1',
         description: "description 1",
@@ -19,7 +19,7 @@ export const testEvents: EventDTO[] = [
         deleted_at: null
     },
     {
-        id: 'id-11dd66f3-46be-452e-9a5e-0ad8c2a79382',
+        id: '11dd66f3-46be-452e-9a5e-0ad8c2a79382',
         title: 'Title 2',
         summary: 'Summary 2',
         description: "description 2",

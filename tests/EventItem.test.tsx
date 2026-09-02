@@ -5,6 +5,7 @@ import { useGetLoggedInUser } from "../src/services/api/UserApiQuery";
 import { renderWithProviders } from "./test-utils";
 import useLikeEvent from "../src/features/event/hooks/useLikeEvent";
 import useUnlikeEvent from "../src/features/event/hooks/useUnlikeEvent";
+import { UserDTO } from "../src/features/user/schema/user.schema";
 
 
 
@@ -25,8 +26,8 @@ describe("Event Item validation", () => {
         date: "2026-07-03",
         duration: 3,
         owner_user_id: null,
-        likes_count: 0,
-        views_count: 0,
+        likes_count: 25,
+        views_count: 1533,
         created_at: "2026-07-01T10:00:00Z",
         updated_at: "2026-07-02T10:00:00Z",
         deleted_at: null
@@ -66,8 +67,7 @@ describe("Event Item validation", () => {
                 created_at: "",
                 updated_at: "",
                 deleted_at: null
-
-            },
+            } as UserDTO,
             isLoading: false,
             isError: false,
             error: null,
@@ -76,6 +76,8 @@ describe("Event Item validation", () => {
 
         expect(screen.getByText(eventItem.title)).toBeInTheDocument();
         expect(screen.getByText(eventItem.summary)).toBeInTheDocument();
+        expect(screen.getByText(eventItem.likes_count)).toBeInTheDocument();
+        expect(screen.getByText(eventItem.views_count)).toBeInTheDocument();
 
         expect(
             screen.queryByText(eventItem.description)

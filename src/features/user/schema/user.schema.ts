@@ -1,24 +1,26 @@
 import z from "zod"
 import { auditSchema } from "../../shared/schema/roles.schema"
+import { emailField, stringField } from "../../shared/schema/validationFields";
 
 
 export const roleSchema = z.enum(["user", "admin"])
-export const passwordSchema = z.string().trim().min(3).max(50);
+export const passwordSchema = stringField("Password", 3 , 20);
+export const confirmPasswordSchema = stringField("Confirm password", 3 , 20);
 
 
 export const userProfileSchema = z.object({
     id: z.uuid(),
     role: roleSchema,
-    first_name: z.string().trim().min(3).max(50),
-    last_name: z.string().trim().min(3).max(50)
+    first_name: stringField("First name", 3, 50),
+    last_name: stringField("Last name", 3, 50)
 });
 export const userProfileUpdateProfileSchema = userProfileSchema.omit({ id: true })
 export const userProfileUpdateEmailSchema = z.object({
-    email: z.email()
+    email: emailField()
 })
 export const userProfileUpdatePasswordSchema = z.object({
     password: passwordSchema,
-    confirmPassword: passwordSchema,
+    confirmPassword: confirmPasswordSchema,
 }).refine(
     (data) => data.password === data.confirmPassword,
     {
@@ -43,15 +45,15 @@ export const userLikedEventsSchema = z.array(z.uuid())
 
 export const userSchemaBase = z.object({
     id: z.uuid(),
-    email: z.email(),
+    email: emailField(),
     eventsIds: z.array(z.uuid()),
     role: roleSchema,
-    firstName: z.string().trim().min(3).max(50),
-    lastName: z.string().trim().min(3).max(50)
+    firstName: stringField("First name", 3, 50),
+    lastName: stringField("Last name", 3, 50),
 });
 
 export const userAuthSchema = z.object({
-    email: z.email(),
+    email: emailField(),
     password: passwordSchema
 });
 
@@ -59,9 +61,9 @@ export const userAuthSchema = z.object({
 export const userLoginSchema = userAuthSchema
 
 export const userRegisterSchema = userAuthSchema.extend({
-    confirmPassword: passwordSchema,
-    first_name: z.string().trim().min(3).max(50),
-    last_name: z.string().trim().min(3).max(50)
+    confirmPassword: confirmPasswordSchema,
+    first_name: stringField("First name", 3, 50),
+    last_name: stringField("Last name", 3, 50)
 }).refine(
     (data) => data.password === data.confirmPassword,
     {

@@ -1,94 +1,71 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Button from "../../shared/components/ui/Button";
 import Input from "../../shared/components/ui/Input";
 import { useNavigate } from "react-router-dom";
-import { StringUtils } from "../../shared/utils/string";
 import ErrorField from "../../shared/components/ui/ErrorField";
+import useForm from "../../shared/hooks/useForm";
+import { UserLoginDTO } from "./schema/user.schema";
 import { useGetLoggedInUser, useLoginUser } from "../../services/api/UserApiQuery";
+import { validateLogin, validatePassword } from "../shared/validator/fieldValidators";
+
 
 
 const LoginPage = () => {
-    const [userLogin, setUserLogin] = useState<string>("test3@test.pl");
-    const [userLoginError, setUserLoginError] = useState<string>("");
-    const [password, setPassword] = useState<string>("123456");
-    const [passwordError, setPasswordError] = useState<string>("");
+    const form = useForm<UserLoginDTO>({initialValue:{
+        email: "test3@test.pl",
+        password: "123456"
+    }, initFieldsValidators:{
+        email: validateLogin,
+        password: validatePassword
+    }})
+
+
+
     const [globalError, setGlobalError] = useState<string[]>([]);
-    const { data } = useGetLoggedInUser();
+    const navigation = useNavigate();
     const loginUser = useLoginUser();
-    const navigation = useNavigate()
+    const loggedInUser = useGetLoggedInUser();
 
 
     useEffect(() => {
-        if (data) {
+        if (loggedInUser.data) {
             navigation("/user/events")
         }
-    }, [data])
+    }, [loggedInUser.data])
 
-    function handleUserLoginChange(e: React.ChangeEvent<HTMLInputElement>) {
-        let login = e.target.value;
-        validateLogin(login);
-        setUserLogin(login.trim());
-    }
 
-    const handlePasswordChange: React.ChangeEventHandler<HTMLInputElement> = (e) => {
-        let password = e.target.value;
-        validatePassword(password)
-        setPassword(password.trim())
-    }
 
-    const validateLogin = (login: string): boolean => {
-        setGlobalError([]);
-        setUserLoginError("")
-        if (StringUtils.isBlank(login)) {
-            setUserLoginError("Login is required")
-            return false;
+
+    async function submitForm(form: UserLoginDTO) {
+
+
+        try {
+            loginUser.mutate(form, {
+                onError: (error) => {
+                    setGlobalError([error.message]);
+                },
+                onSuccess: () => { navigation("/user/events") }
+            });
+        } catch (e: unknown) {
+            if (e instanceof Error) {
+                return;
+            }
         }
-        return true
-    }
-
-    const validatePassword = (password: string): boolean => {
-        setGlobalError([]);
-        setPasswordError("")
-        if (StringUtils.isBlank(password)) {
-            setPasswordError("Password is required");
-            setGlobalError([]);
-            return false;
-        }
-        return true
-    }
-
-    async function submitForm(event: React.FormEvent<HTMLFormElement>) {
-        event.preventDefault();
-        setGlobalError([]);
-        if (!validateLogin(userLogin) || !validatePassword(password)) {
-            setGlobalError(["Login and password is reqired."]);
-            return;
-        }
-
-        loginUser.mutate({ email: userLogin, password }, {
-            onError: (error) => {
-                setGlobalError([error.message]);
-            },
-            onSuccess: () => { navigation("/user/events") }
-        })
-
-
-
 
     }
 
     return (
         <div className="bg-gray-50 p-2 max-w-2xl min-w-xl mx-auto">
             <div className="text-xl">Login</div>
-            <form onSubmit={submitForm}>
+            <form onSubmit={form.handleSubmit(submitForm)}>
                 <ErrorField errors={globalError} />
                 <div className="control">
-                    <Input name="userLogin" label="Login" value={userLogin} error={userLoginError} onChange={handleUserLoginChange}></Input>
-                    <Input name="password" label="Password" value={password} error={passwordError} onChange={handlePasswordChange}></Input>
+                    <Input label="Email" {...form.register("email")}></Input>
+                    <Input label="Password" {...form.register("password")}></Input>
                 </div>
                 <div className="actions">
-                    <Button textonly={true}>Cancel</Button>
-                    <Button disabled={!(userLogin && password)} >Login</Button>
+                    <Button href="/user/register">Register</Button>
+                    <Button disabled={!(form.values["email"] && form.values["password"])} >Login</Button>
                 </div>
             </form>
 

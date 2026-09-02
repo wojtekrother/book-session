@@ -3,7 +3,7 @@ import { RouterProvider, createBrowserRouter } from 'react-router-dom';
 import HomePage from './features/dashboard/Home.tsx';
 import Root from './features/dashboard/Layout.tsx';
 import MyEventsPage from './features/user/MyEvents.tsx';
-import LoginPage from './features/user/Login_v2.tsx';
+import LoginPage from './features/user/Login.tsx';
 import EventDetailsPage from './features/event/details/EventDetails.tsx';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import EventsListPage from './features/event/list/EventsListPage.tsx';

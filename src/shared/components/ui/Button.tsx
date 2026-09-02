@@ -27,9 +27,9 @@ const Button = ({ className, children, ...props }: ButtonProps) => {
 
     
     return (
-        <button className={twMerge(clsx("rounded-xl py-1.5", {
-            "px-1.5 border-black/5  border rounded-4xl bg-black/1 hover:text-gray-500 hover:bg-black/10 cursor-pointer ": props.textonly,
-            "px-4 bg-blue-300 active:hover:bg-blue-400 disabled:bg-gray-200 disabled:text-gray-300": !props.textonly
+        <button className={twMerge(clsx("rounded-4xl py-1.5", {
+            "px-1.5 border-black/5  border rounded-4xl bg-black/1 hover:text-gray-500 hover:shadow-md hover:bg-black/10 cursor-pointer ": props.textonly,
+            "px-4 bg-blue-300 active:bg-blue-400 hover:bg-blue-400 hover:shadow-md disabled:bg-gray-200 disabled:text-gray-300": !props.textonly
         }),className)} {...props}>{children}</button>
     )
 }

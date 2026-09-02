@@ -24,7 +24,7 @@ const Header = () => {
                 <div className="flex justify-between items-center mb-2">
                     <h1 className="text-2xl ">Booking event</h1>
                     <div>
-                        {loggedInUser && <UserCard />}
+                        <UserCard />
                     </div>
                 </div>
                 <nav >
@@ -44,7 +44,6 @@ const Header = () => {
                         {(!loggedInUser) &&
                             <>
                                 <li><Button href="/user/login">Login</Button></li>
-                                <li><Button href="/user/register">Register</Button></li>
                             </>
                         }
                     </ul>

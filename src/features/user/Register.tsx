@@ -3,34 +3,25 @@ import Button from "../../shared/components/ui/Button";
 import Input from "../../shared/components/ui/Input";
 import { useNavigate } from "react-router-dom";
 import ErrorField from "../../shared/components/ui/ErrorField";
-import useForm from "../../shared/hooks/useForm";
-import { UserCreateDTO } from "./schema/user.schema";
+import { UserCreateDTO, userRegisterSchema } from "./schema/user.schema";
 import { useGetLoggedInUser, useRegisterUser } from "../../services/api/UserApiQuery";
-import { validateFirstName, validateLastName, validateLogin, validatePassword } from "../shared/validator/fieldValidators";
 import { toast } from "react-toastify";
-import { registerValidate } from "./validator/registerValidator";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
 
 const RegisterPage = () => {
+
     const form = useForm<UserCreateDTO>({
-        initialValue: {
+        resolver: zodResolver(userRegisterSchema),
+        defaultValues: {
             email: "",
             password: "",
             confirmPassword: "",
             first_name: "",
             last_name: ""
-        }, initFieldsRequired: {
-            email: true,
-            password: true,
-            confirmPassword: true,
-            first_name: true,
-            last_name: true
-        }, initFieldsValidators: {
-            email: validateLogin,
-            password: validatePassword,
-            first_name: validateFirstName,
-            last_name: validateLastName
-        }, intiCrossFieldValidator: registerValidate
-    })
+        },
+        mode: "onChange"
+    });
 
 
 
@@ -46,13 +37,14 @@ const RegisterPage = () => {
     }, [loggedInUser.data])
 
     async function submitForm(form: UserCreateDTO) {
-        console.log(form)
         try {
             registerUser.mutate(form, {
                 onError: (error) => {
                     setGlobalError([error.message]);
+                    toast.error("Opps! Something went wrong. Please try again.")
                 },
                 onSuccess: () => {
+                    setGlobalError([]);
                     toast.success("Thank you for registration :)")
                     navigation("/user/events")
                 }
@@ -72,15 +64,20 @@ const RegisterPage = () => {
                 <ErrorField errors={globalError} />
 
                 <div className="control">
-                    <Input label="Login" {...form.register("email")}></Input>
-                    <Input label="Password" {...form.register("password")}></Input>
-                    <Input label="Confirm Password" {...form.register("confirmPassword")}></Input>
-                    <Input label="First name" {...form.register("first_name")}></Input>
-                    <Input label="Last name" {...form.register("last_name")}></Input>
+                    <Input label="Email" {...form.register("email")}
+                        error={form.formState.errors.email?.message}></Input>
+                    <Input label="Password" {...form.register("password")}
+                        error={form.formState.errors.password?.message}></Input>
+                    <Input label="Confirm Password" {...form.register("confirmPassword")}
+                        error={form.formState.errors.confirmPassword?.message}></Input>
+                    <Input label="First name" {...form.register("first_name")}
+                        error={form.formState.errors.first_name?.message}></Input>
+                    <Input label="Last name" {...form.register("last_name")}
+                        error={form.formState.errors.last_name?.message}></Input>
                 </div>
                 <div className="actions">
-                    <Button textonly={true} type="button">Cancel</Button>
-                    <Button>Register</Button>
+                    <Button href="/">Home</Button>
+                    <Button disabled={!form.formState.isValid}>Register</Button>
                 </div>
             </form>
 
