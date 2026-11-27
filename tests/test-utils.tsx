@@ -3,6 +3,7 @@ import { MemoryRouter } from "react-router-dom"
 import { render, renderHook } from "@testing-library/react"
 import React, { ReactElement } from "react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ToastContainer } from "react-toastify";
 
 
 
@@ -30,6 +31,7 @@ const providers = ({ children }: { children: React.ReactNode }) => {
       <QueryClientProvider client={queryClient}>
         {children}
       </QueryClientProvider>
+      <ToastContainer />
     </MemoryRouter>
 };
 

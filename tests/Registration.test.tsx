@@ -3,17 +3,23 @@ import RegisterPage from "../src/features/user/Register";
 import { renderWithProviders } from "./test-utils";
 import userEvent from "@testing-library/user-event";
 import { UserApi } from "../src/services/api/UserApi";
-import { toast } from "react-toastify";
+import {
+    CONFIRM_PASSWORD_MISMATCH,
+    FIRST_NAME_INPUT,
+    INVALID_EMAIL,
+    LAST_NAME_INPUT,
+    PASSWORD_MISMATCH,
+    VALID_CONFIRM_PASSWORD,
+    VALID_EMAIL,
+    VALID_FIRST_NAME,
+    VALID_LAST_NAME,
+    VALID_PASSWORD,
+} from "./DataForTest";
 
 describe("Registration form", () => {
 
     const user = userEvent.setup();
-    vi.mock("react-toastify", () => ({
-        toast: {
-            error: vi.fn(),
-            success: vi.fn(),
-        },
-    }));
+
 
     vi.mock("../src/services/api/UserApi");
 
@@ -32,32 +38,32 @@ describe("Registration form", () => {
         it("should show errors for empty required fields", async () => {
             renderWithProviders(<RegisterPage />);
             expect(screen.getByRole("textbox", { name: /Email/i })).toHaveValue("");
-            await user.type(screen.getByRole("textbox", { name: /email/i }), "invalid_email");
+            await user.type(screen.getByRole("textbox", { name: /email/i }), INVALID_EMAIL);
             await user.clear(screen.getByRole("textbox", { name: /email/i }));
             expect(await screen.findByText(/email is required/i)).toBeInTheDocument();
         });
 
         it("should show error for invalid email", async () => {
             renderWithProviders(<RegisterPage />);
-            await user.type(screen.getByRole("textbox", { name: /email/i }), "invalid_email");
+            await user.type(screen.getByRole("textbox", { name: /email/i }), INVALID_EMAIL);
             await user.click(screen.getByRole("button", { name: /register/i }));
             expect(await screen.findByText(/Email is invalid/i)).toBeInTheDocument();
         });
 
         it("should show error when passwords do not match", async () => {
             renderWithProviders(<RegisterPage />);
-            await user.type(screen.getByLabelText(/^password$/i), "password");
-            await user.type(screen.getByLabelText(/^confirm Password$/i), "password2");
+            await user.type(screen.getByLabelText(/^password$/i), PASSWORD_MISMATCH);
+            await user.type(screen.getByLabelText(/^confirm Password$/i), CONFIRM_PASSWORD_MISMATCH);
             await user.click(screen.getByRole("button", { name: /register/i }));
             expect(await screen.findByText(/Password and Confirm password have to be equal/i)).toBeInTheDocument();
         });
 
         it("should clear validation errors after entering valid data", async () => {
             renderWithProviders(<RegisterPage />);
-            await user.type(screen.getByRole("textbox", { name: /email/i }), "invalid_email");
+            await user.type(screen.getByRole("textbox", { name: /email/i }), INVALID_EMAIL);
             await user.click(screen.getByRole("button", { name: /register/i }));
             expect(await screen.findByText(/Email is invalid/i)).toBeInTheDocument();
-            await user.type(screen.getByRole("textbox", { name: /email/i }), "valid_email@test.pl");
+            await user.type(screen.getByRole("textbox", { name: /email/i }), VALID_EMAIL);
             await user.click(screen.getByRole("button", { name: /register/i }));
             expect(screen.queryByText(/Email is invalid/i)).not.toBeInTheDocument();
         });
@@ -68,19 +74,19 @@ describe("Registration form", () => {
 
             const mockedRegister = vi.mocked(UserApi.register);
             renderWithProviders(<RegisterPage />);
-            await user.type(screen.getByRole("textbox", { name: /email/i }), "test@test.pl");
-            await user.type(screen.getByLabelText(/^password$/i), "123456");
-            await user.type(screen.getByLabelText(/^confirm Password$/i), "123456");
-            await user.type(screen.getByRole("textbox", { name: /first name/i }), " Adam");
-            await user.type(screen.getByRole("textbox", { name: /last name/i }), "Nowak ");
+            await user.type(screen.getByRole("textbox", { name: /email/i }), VALID_EMAIL);
+            await user.type(screen.getByLabelText(/^password$/i), VALID_PASSWORD);
+            await user.type(screen.getByLabelText(/^confirm Password$/i), VALID_CONFIRM_PASSWORD);
+            await user.type(screen.getByRole("textbox", { name: /first name/i }), FIRST_NAME_INPUT);
+            await user.type(screen.getByRole("textbox", { name: /last name/i }), LAST_NAME_INPUT);
             await user.click(screen.getByRole("button", { name: /register/i }));
             expect(mockedRegister).toHaveBeenCalledTimes(1);
             expect(mockedRegister).toHaveBeenCalledWith({
-                email: "test@test.pl",
-                password: "123456",
-                confirmPassword: "123456",
-                first_name: "Adam",
-                last_name: "Nowak",
+                email: VALID_EMAIL,
+                password: VALID_PASSWORD,
+                confirmPassword: VALID_CONFIRM_PASSWORD,
+                first_name: VALID_FIRST_NAME,
+                last_name: VALID_LAST_NAME,
             });
         });
 
@@ -88,7 +94,7 @@ describe("Registration form", () => {
 
             const mockedRegister = vi.mocked(UserApi.register);
             renderWithProviders(<RegisterPage />);
-            await user.type(screen.getByRole("textbox", { name: /email/i }), "invalid_email");
+            await user.type(screen.getByRole("textbox", { name: /email/i }), INVALID_EMAIL);
             await user.click(screen.getByRole("button", { name: /register/i }));
             expect(mockedRegister).toHaveBeenCalledTimes(0);
         });
@@ -102,13 +108,15 @@ describe("Registration form", () => {
                 new Error("Registration failed")
             );
             renderWithProviders(<RegisterPage />);
-            await user.type(screen.getByRole("textbox", { name: /email/i }), "test@test.pl");
-            await user.type(screen.getByLabelText(/^password$/i), "123456");
-            await user.type(screen.getByLabelText(/^confirm Password$/i), "123456");
-            await user.type(screen.getByRole("textbox", { name: /first name/i }), " Adam");
-            await user.type(screen.getByRole("textbox", { name: /last name/i }), "Nowak ");
+            await user.type(screen.getByRole("textbox", { name: /email/i }), VALID_EMAIL);
+            await user.type(screen.getByLabelText(/^password$/i), VALID_PASSWORD);
+            await user.type(screen.getByLabelText(/^confirm Password$/i), VALID_CONFIRM_PASSWORD);
+            await user.type(screen.getByRole("textbox", { name: /first name/i }), FIRST_NAME_INPUT);
+            await user.type(screen.getByRole("textbox", { name: /last name/i }), LAST_NAME_INPUT);
             await user.click(screen.getByRole("button", { name: /register/i }));
-            expect(toast.error).toHaveBeenCalled();
+            expect(
+                await screen.findByText(/Opps! Something went wrong. Please try again./i)
+            ).toBeInTheDocument();
         });
 
         it("should show success message when registration succeeds");

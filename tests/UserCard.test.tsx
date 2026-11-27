@@ -1,8 +1,8 @@
 import { fireEvent, screen } from "@testing-library/react";
 import UserCard from "../src/features/dashboard/UserCard";
-import { UserDTO } from "../src/features/user/schema/user.schema";
 import { UserApi } from "../src/services/api/UserApi";
 import { useGetLoggedInUser } from "../src/services/api/UserApiQuery";
+import { LOGGED_IN_ADMIN, LOGGED_IN_USER, NOT_LOGGED_IN_USER } from "./DataForTest";
 import { renderWithProviders } from "./test-utils";
 
 vi.mock("../src/services/api/UserApiQuery");
@@ -19,17 +19,7 @@ describe("User card validation", () => {
 
     function mockUserAdmin() {
         mockedUseGetLoggedInUser.mockReturnValue({
-            data: {
-                id: "11dd66f3-46be-452e-9a5e-0ad8c2a79381",
-                role: "admin",
-                eventsIds: ["11dd66f3-46be-452e-9a5e-0ad8c2a79382"],
-                email: "test@test.pl",
-                firstName: "Adam",
-                lastName: "Nowak",
-                created_at: "",
-                updated_at: "",
-                deleted_at: null
-            } as UserDTO,
+            data: LOGGED_IN_ADMIN,
             isLoading: false,
             isError: false,
             error: null,
@@ -37,17 +27,7 @@ describe("User card validation", () => {
     }
     function mockUserUser() {
         mockedUseGetLoggedInUser.mockReturnValue({
-            data: {
-                id: "11dd66f3-46be-452e-9a5e-0ad8c2a79381",
-                role: "user",
-                eventsIds: ["11dd66f3-46be-452e-9a5e-0ad8c2a79382"],
-                email: "test@test.pl",
-                firstName: "Adam",
-                lastName: "Nowak",
-                created_at: "",
-                updated_at: "",
-                deleted_at: null
-            } as UserDTO,
+            data: LOGGED_IN_USER,
             isLoading: false,
             isError: false,
             error: null,
@@ -55,7 +35,7 @@ describe("User card validation", () => {
     }
     function mockUserNotLoggedIn() {
         mockedUseGetLoggedInUser.mockReturnValue({
-            data: null,
+            data: NOT_LOGGED_IN_USER,
             isLoading: false,
             isError: false,
             error: null,
@@ -79,7 +59,7 @@ describe("User card validation", () => {
         expect(screen.getByText("Adam Nowak")).toBeInTheDocument();
     });
 
-    it("display guest for not lloged in user", () => {
+    it("displays guest for a logged-out user", () => {
         mockUserNotLoggedIn();
         mockValidAvatar();
         renderWithProviders(<UserCard />);

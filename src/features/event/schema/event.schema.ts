@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { auditSchema } from "../../shared/schema/roles.schema";
+import { stringField } from "../../shared/schema/validationFields";
 
 
 export const eventCategorySchema = z.enum(["science", "culture", "entertainment", "uncategorized"])
@@ -7,9 +8,9 @@ export const eventCategorySchema = z.enum(["science", "culture", "entertainment"
 
 const eventSchemaBase = z.object({
     id: z.uuid().optional(),
-    title: z.string().min(1).max(50),
-    summary: z.string().min(1).max(150),
-    description: z.string().min(3).max(1000),
+    title: stringField("Title", 1, 50) ,
+    summary: stringField("Summary", 1, 150) ,
+    description: stringField("Description", 3, 1000) ,
     duration: z.number().min(1).max(365),
     category: eventCategorySchema,
     date: z.iso.date(),

@@ -11,7 +11,7 @@ export type ModalProps = {
 export type ModalHandler = {
     open: () => void,
     close: () => void,
-    isOpen: () => void
+    isOpen: () => boolean
 }
 
 
@@ -45,7 +45,7 @@ const Modal = forwardRef<ModalHandler, ModalProps>(({ children }: ModalProps, re
                 closeModal()
             },
             isOpen: () => {
-                isOpenModal()
+                return isOpenModal()
             }
 
         }
@@ -58,14 +58,14 @@ const Modal = forwardRef<ModalHandler, ModalProps>(({ children }: ModalProps, re
         modal.current?.close();
     }
     function isOpenModal() {
-        modal.current?.open
+        return modal.current?.open ?? false;
     }
 
 
     return <>{modalRootElement ? createPortal(
         <dialog ref={modal} className="modal mx-auto py-6 px-3 m-3 rounded-2xl max-h-[90vh] overflow-hidden">
             <button className="close-button h-6 w-6  absolute -top-1 text-3xl right-2 "
-                aria-label="Close"
+                aria-label="Close modal window"
                 onClick={closeModal}>&times;</button>
             <div className="modal-content max-h-[calc(90vh-3rem)] overflow-y-auto px-3">
                 {children}

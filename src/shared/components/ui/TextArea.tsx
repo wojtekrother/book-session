@@ -17,7 +17,7 @@ const TextArea = forwardRef< HTMLTextAreaElement, InputProps>(({ label, name, er
             </label>
             
             
-            <textarea name={name} ref={ref} {...props} className="py-1 px-2 text-gray-700 border border-blue-600 rounded-xl " >
+            <textarea id={name} name={name} ref={ref} {...props} className="py-1 px-2 text-gray-700 border border-blue-600 rounded-xl " >
             </textarea>
             
         </p>

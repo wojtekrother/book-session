@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 
 import { renderWithProviders } from "./test-utils";
-import { testEvents } from "./setup";
+import { TEST_EVENTS } from "./DataForTest";
 import { EventApi } from "../src/services/api/EventApi";
 import EventsListPage from "../src/features/event/list/EventsListPage";
 
@@ -22,7 +22,7 @@ describe("Event List Page validation", () => {
         vi.useFakeTimers();
         vi.mocked(EventApi.getPaginatedEvents)
             .mockResolvedValue({
-                data: [testEvents[0]],
+                data: [TEST_EVENTS[0]],
                 meta: {
                     totalCount: 1
                 }
@@ -31,7 +31,7 @@ describe("Event List Page validation", () => {
         await vi.advanceTimersByTimeAsync(500);
         expect(screen.queryByText("No events found.")).not.toBeInTheDocument();
         expect(screen.getAllByTestId('eventItem')).toHaveLength(1);
-        expect(screen.getByText(testEvents[0].title)).toBeInTheDocument();
+        expect(screen.getByText(TEST_EVENTS[0].title)).toBeInTheDocument();
         
     })
 
