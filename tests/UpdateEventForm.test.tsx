@@ -4,7 +4,7 @@ import { EventDTO } from "../src/features/event/schema/event.schema";
 import { renderWithProviders } from "./test-utils";
 import userEvent from "@testing-library/user-event";
 import { EventApi } from "../src/services/api/EventApi";
-import { toast } from "react-toastify";
+
 
 describe("Update Event Form", () => {
 
